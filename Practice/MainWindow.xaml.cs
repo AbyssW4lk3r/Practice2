@@ -128,7 +128,7 @@ namespace Practice
                     _maskIndex[key] = _maskIndex[key].OrderBy(m => m.Length).ThenBy(m => m.Count(c => c == 'X')).ToList();
 
                 textMasks = allMasks;
-                MessageBox.Show($"Загружено масок: {textMasks.Count}\nГрупп (длина+дефисы): {_maskIndex.Count}");
+                MessageBox.Show($"Загружено масок: {textMasks.Count}");
                 if (originalData != null) Nikita_RunAnalysis(null, null);
             }
         }
@@ -146,8 +146,9 @@ namespace Practice
                 bool spaces = FilterBySpaces.IsChecked == true;
                 bool russian = FilterByRussianChars.IsChecked == true;
                 bool newlines = FilterByNewlines.IsChecked == true;
+                bool hideHyphenOnly = HideHyphenOnly?.IsChecked == true; 
 
-                var result = await Task.Run(() => FilterDataAsync(originalData, filterEnabled, spaces, russian, newlines));
+                var result = await Task.Run(() => FilterDataAsync(originalData, filterEnabled, spaces, russian, newlines, hideHyphenOnly));
 
                 analyzedData = result.Data;
                 ResultsDataGrid.ItemsSource = analyzedData.DefaultView;
@@ -160,58 +161,64 @@ namespace Practice
             }
         }
 
-        private (DataTable Data, List<string> CriteriaList) FilterDataAsync(DataTable data, bool filterEnabled, bool checkSpaces, bool checkRussian, bool checkNewlines)
+        private (DataTable Data, List<string> CriteriaList) FilterDataAsync(DataTable data, bool filterEnabled, bool checkSpaces, bool checkRussian, bool checkNewlines, bool hideHyphenOnly)
         {
-            var filtered = data.Clone();
-            var criteriaList = new List<string>();
-
-            for (int i = 0; i < data.Rows.Count; i++)
-            {
-                string text = data.Rows[i][0]?.ToString() ?? ""; 
-
-                if (!filterEnabled)
-                {
-                    filtered.ImportRow(data.Rows[i]);
-                    criteriaList.Add("фильтр выключен");
-                }
-                else
-                {
-                    string criteria = GetMatchCriteria(text);
-                    if (criteria != "не прошла")
-                    {
-                        filtered.ImportRow(data.Rows[i]);
-                        criteriaList.Add(criteria);
-                    }
-                }
-            }
-
-            var result = filtered.Clone();
+            DataTable result = data.Clone();
             result.Columns.Add("Критерий", typeof(string));
-
             if (checkSpaces) result.Columns.Add("Пробелы (в начале или конце)");
             if (checkRussian) result.Columns.Add("Русские символы");
             if (checkNewlines) result.Columns.Add("Разрывы строк");
 
-            int idx = 0;
-            foreach (DataRow row in filtered.Rows)
+            var criteriaList = new List<string>();
+
+            for (int i = 0; i < data.Rows.Count; i++)
             {
-                string text = row[0]?.ToString() ?? "";
-                DataRow newRow = result.NewRow();
+                string text = data.Rows[i][0]?.ToString() ?? "";
 
-                foreach (DataColumn col in filtered.Columns)
-                    newRow[col.ColumnName] = row[col.ColumnName];
+                bool passed = false;
+                string criteria = "не прошла";
 
-                newRow["Критерий"] = criteriaList[idx];
+                if (!filterEnabled)
+                {
+                    passed = true;
+                    criteria = "фильтр выключен";
+                }
+                else
+                {
+                    string matchCriteria = GetMatchCriteria(text);
+                    if (matchCriteria != "не прошла")
+                    {
+                        if (hideHyphenOnly && matchCriteria == "по дефисам")
+                        {
+                            passed = false;
+                            criteria = "не прошла";
+                        }
+                        else
+                        {
+                            passed = true;
+                            criteria = matchCriteria;
+                        }
+                    }
+                }
 
-                if (checkSpaces)
-                    newRow["Пробелы (в начале или конце)"] = (text.StartsWith(" ") || text.EndsWith(" ")) ? "Есть" : "Нет";
-                if (checkRussian)
-                    newRow["Русские символы"] = Regex.IsMatch(text, @"[а-яёА-ЯЁ]") ? "Есть" : "Нет";
-                if (checkNewlines)
-                    newRow["Разрывы строк"] = (text.Contains("\n") || text.Contains("\r")) ? "Есть" : "Нет";
+                if (passed)
+                {
+                    DataRow newRow = result.NewRow();
+                    foreach (DataColumn col in data.Columns)
+                        newRow[col.ColumnName] = data.Rows[i][col.ColumnName];
 
-                result.Rows.Add(newRow);
-                idx++;
+                    newRow["Критерий"] = criteria;
+
+                    if (checkSpaces)
+                        newRow["Пробелы (в начале или конце)"] = (text.StartsWith(" ") || text.EndsWith(" ")) ? "Есть" : "Нет";
+                    if (checkRussian)
+                        newRow["Русские символы"] = Regex.IsMatch(text, @"[а-яёА-ЯЁ]") ? "Есть" : "Нет";
+                    if (checkNewlines)
+                        newRow["Разрывы строк"] = (text.Contains("\n") || text.Contains("\r")) ? "Есть" : "Нет";
+
+                    result.Rows.Add(newRow);
+                    criteriaList.Add(criteria);
+                }
             }
 
             return (result, criteriaList);
@@ -236,8 +243,7 @@ namespace Practice
 
         private string GetMatchCriteria(string text)
         {
-            if (string.IsNullOrEmpty(text))
-                return "не прошла";
+            if (string.IsNullOrEmpty(text)) return "не прошла";
 
             int len = text.Length;
             int hyp = text.Count(c => c == '-');
@@ -246,8 +252,7 @@ namespace Practice
             if (_maskIndex != null && _maskIndex.ContainsKey(key))
             {
                 foreach (string mask in _maskIndex[key])
-                    if (IsMatchMaskFast(text, mask))
-                        return "по маске";
+                    if (IsMatchMaskFast(text, mask)) return "по маске";
             }
 
             if (hyp == 1 && _maskIndex != null)
@@ -255,12 +260,11 @@ namespace Practice
                 foreach (var kv in _maskIndex)
                     if (kv.Key.HyphenCount == 1)
                         foreach (string mask in kv.Value)
-                            if (IsMatchMaskFast(text, mask))
-                                return "по маске";
+                            if (IsMatchMaskFast(text, mask)) return "по маске";
             }
 
             if (hyp >= 2 && !HasRussianLetters(text))
-                return "по дефисам (2+)";
+                return "по дефисам";
 
             return "не прошла";
         }
@@ -313,28 +317,25 @@ namespace Practice
                 var worksheet = workbook.Worksheet(1);
                 var dt = new DataTable();
 
-                bool firstRow = true;
-                foreach (var row in worksheet.RowsUsed())
+                var rows = worksheet.RowsUsed().ToList();
+                if (rows.Count == 0) return;
+
+                int maxCols = 0;
+                foreach (var row in rows)
+                    maxCols = Math.Max(maxCols, row.Cells().Count());
+
+                for (int i = 0; i < maxCols; i++)
+                    dt.Columns.Add($"Column{i + 1}");
+
+                foreach (var row in rows)
                 {
+                    var newRow = dt.NewRow();
                     var cells = row.Cells().ToList();
-                    if (firstRow)
-                    {
-                        for (int i = 0; i < cells.Count; i++)
-                        {
-                            string colName = cells[i].GetString();
-                            if (string.IsNullOrWhiteSpace(colName)) colName = $"Column{i + 1}";
-                            dt.Columns.Add(colName);
-                        }
-                        firstRow = false;
-                    }
-                    else
-                    {
-                        var newRow = dt.NewRow();
-                        for (int i = 0; i < cells.Count && i < dt.Columns.Count; i++)
-                            newRow[i] = cells[i].GetString();
-                        dt.Rows.Add(newRow);
-                    }
+                    for (int i = 0; i < cells.Count && i < maxCols; i++)
+                        newRow[i] = cells[i].GetString();
+                    dt.Rows.Add(newRow);
                 }
+
                 originalData = dt;
                 ResultsDataGrid.ItemsSource = originalData.DefaultView;
             }

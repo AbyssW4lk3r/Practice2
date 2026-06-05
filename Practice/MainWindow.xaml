@@ -179,13 +179,6 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Grid.Row="0" 
-                   Text="Панель управления проектами" 
-                   FontSize="22" 
-                   FontWeight="Bold" 
-                   Foreground="{StaticResource AppDarkBlueBrush}"
-                   HorizontalAlignment="Center" 
-                   Margin="0,0,0,15"/>
 
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
@@ -237,8 +230,6 @@
             </Border>
 
             <Grid Grid.Column="1">
-
-                <!-- Модуль Линара (PDF) -->
                 <Border x:Name="TabContent1" 
                         Background="White" 
                         BorderBrush="#E0E0E0" 
@@ -265,7 +256,6 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Модуль Ивана (DWG) -->
                 <Border x:Name="TabContent2" 
                         Background="White" 
                         BorderBrush="#E0E0E0" 
@@ -310,7 +300,6 @@
                     </ScrollViewer>
                 </Border>
 
-                <!-- Модуль Никиты (фильтрация) -->
                 <Border x:Name="TabContent3" 
                         Background="White" 
                         BorderBrush="#E0E0E0" 
@@ -438,6 +427,12 @@
 
                                     <CheckBox x:Name="FilterByNewlines" 
                                               Content="Разрывы строк" 
+                                              IsChecked="False"
+                                              Style="{StaticResource FilterCheckBoxStyle}"
+                                              Checked="Nikita_RunAnalysis"
+                                              Unchecked="Nikita_RunAnalysis"/>
+                                    <CheckBox x:Name="HideHyphenOnly" 
+                                              Content="Скрыть строки, прошедшие только по дефисам" 
                                               IsChecked="False"
                                               Style="{StaticResource FilterCheckBoxStyle}"
                                               Checked="Nikita_RunAnalysis"

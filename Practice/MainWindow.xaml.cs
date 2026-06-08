@@ -1,5 +1,6 @@
 ﻿using ClosedXML.Excel;
 using Microsoft.Win32;
+using Practice.Models;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -16,7 +17,8 @@ namespace Practice
     public partial class MainWindow : Window
     {
         private bool isMenuExpanded = true;
-        private List<string> selectedPdfFiles = new List<string>();
+        private List<PdfFileItem> pdfFileItems = new List<PdfFileItem>();
+        private List<ExcelFileItem> excelFileItems = new List<ExcelFileItem>();
 
         private DataTable originalData;
         private DataTable analyzedData;
@@ -30,6 +32,7 @@ namespace Practice
             InitializeComponent();
             ResultsDataGrid.EnableRowVirtualization = true;
             ResultsDataGrid.EnableColumnVirtualization = true;
+            RefreshExcelFileList();
         }
 
         private void ToggleMenu_Click(object sender, RoutedEventArgs e)
@@ -49,47 +52,6 @@ namespace Practice
             else if (sender == Tab2) TabContent2.Visibility = Visibility.Visible;
             else if (sender == Tab3) TabContent3.Visibility = Visibility.Visible;
         }
-
-        private void Linar_SelectPDF_Click(object sender, RoutedEventArgs e)
-        {
-            OpenFileDialog dlg = new OpenFileDialog { Filter = "PDF files (*.pdf)|*.pdf", Multiselect = true };
-            if (dlg.ShowDialog() == true)
-            {
-                selectedPdfFiles = dlg.FileNames.ToList();
-                MessageBox.Show($"Выбрано {selectedPdfFiles.Count} файлов");
-            }
-        }
-
-        private async void Linar_Run_Click(object sender, RoutedEventArgs e)
-        {
-            if (selectedPdfFiles.Count == 0) { MessageBox.Show("Выберите PDF файлы"); return; }
-
-            DataTable table = new DataTable();
-            table.Columns.Add("Номер строки");
-            table.Columns.Add("Номер страницы");
-            table.Columns.Add("Имя файла");
-            table.Columns.Add("Текст");
-
-            int lineNum = 1;
-            foreach (string file in selectedPdfFiles)
-            {
-                string name = Path.GetFileNameWithoutExtension(file);
-                string text = await Task.Run(() => ExtractTextFromPdf(file));
-                string[] lines = text.Split(new[] { '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries);
-                int pageNum = 1;
-                foreach (string line in lines)
-                {
-                    if (!string.IsNullOrWhiteSpace(line))
-                        table.Rows.Add(lineNum++, pageNum, name, line.Trim());
-                }
-            }
-
-            string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), $"PDF_Extracted_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx");
-            SaveDataTableToExcel(table, path);
-            MessageBox.Show($"Сохранено: {path}\nСтрок: {table.Rows.Count}");
-        }
-
-        private string ExtractTextFromPdf(string path) => "Пример текста из PDF файла. Установите пакет PdfPig.\nВторая строка.\nТретья строка с текстом 115-P-003";
 
         private void Ivan_SelectDWG_Click(object sender, RoutedEventArgs e) => MessageBox.Show("Модуль DWG временно недоступен.");
         private void Ivan_SelectRules_Click(object sender, RoutedEventArgs e) => MessageBox.Show("Модуль DWG временно недоступен.");
@@ -146,7 +108,7 @@ namespace Practice
                 bool spaces = FilterBySpaces.IsChecked == true;
                 bool russian = FilterByRussianChars.IsChecked == true;
                 bool newlines = FilterByNewlines.IsChecked == true;
-                bool hideHyphenOnly = HideHyphenOnly?.IsChecked == true; 
+                bool hideHyphenOnly = HideHyphenOnly?.IsChecked == true;
 
                 var result = await Task.Run(() => FilterDataAsync(originalData, filterEnabled, spaces, russian, newlines, hideHyphenOnly));
 
@@ -339,6 +301,273 @@ namespace Practice
                 originalData = dt;
                 ResultsDataGrid.ItemsSource = originalData.DefaultView;
             }
+        }
+
+        private void Linar_AddFiles_Click(object sender, RoutedEventArgs e)
+        {
+            OpenFileDialog dlg = new OpenFileDialog
+            {
+                Filter = "PDF files (*.pdf)|*.pdf",
+                Multiselect = true
+            };
+
+            if (dlg.ShowDialog() == true)
+            {
+                foreach (string file in dlg.FileNames)
+                {
+                    if (!pdfFileItems.Any(x => x.FullPath == file))
+                    {
+                        pdfFileItems.Add(new PdfFileItem
+                        {
+                            FileName = Path.GetFileName(file),
+                            FullPath = file,
+                            Status = "Готов"
+                        });
+                    }
+                }
+                RefreshPdfFileList();
+            }
+        }
+
+        private void Linar_RefreshExcelList_Click(object sender, RoutedEventArgs e)
+        {
+            RefreshExcelFileList();
+        }
+
+        private void RefreshExcelFileList()
+        {
+            string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+
+            var excelFiles = Directory.GetFiles(desktopPath, "*_words_*.xlsx")
+                                      .Concat(Directory.GetFiles(desktopPath, "*_extracted_*.xlsx"))
+                                      .Select(f => new ExcelFileItem
+                                      {
+                                          FileName = Path.GetFileName(f),
+                                          FullPath = f,
+                                          CreationDate = File.GetCreationTime(f).ToString("dd.MM.yyyy HH:mm"),
+                                          SizeKB = (new FileInfo(f).Length / 1024).ToString()
+                                      })
+                                      .OrderByDescending(f => f.CreationDate)
+                                      .ToList();
+
+            excelFileItems = excelFiles;
+            ExcelFilesListView.ItemsSource = null;
+            ExcelFilesListView.ItemsSource = excelFileItems;
+        }
+
+        private void Linar_DeleteSelectedExcel_Click(object sender, RoutedEventArgs e)
+        {
+            var selected = ExcelFilesListView.SelectedItems.Cast<ExcelFileItem>().ToList();
+
+            if (selected.Count == 0)
+            {
+                MessageBox.Show("Выберите Excel файлы для удаления", "Нет выбранных файлов",
+                                MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            var result = MessageBox.Show($"Удалить {selected.Count} файл(ов)?", "Подтверждение удаления",
+                                          MessageBoxButton.YesNo, MessageBoxImage.Question);
+
+            if (result == MessageBoxResult.Yes)
+            {
+                foreach (var file in selected)
+                {
+                    try
+                    {
+                        File.Delete(file.FullPath);
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show($"Ошибка при удалении {file.FileName}: {ex.Message}", "Ошибка",
+                                        MessageBoxButton.OK, MessageBoxImage.Error);
+                    }
+                }
+
+                RefreshExcelFileList();
+                MessageBox.Show($"Удалено {selected.Count} файл(ов)", "Готово",
+                                MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+        }
+
+        private void Linar_RemoveSelected_Click(object sender, RoutedEventArgs e)
+        {
+            var selected = PdfFilesListView.SelectedItems.Cast<PdfFileItem>().ToList();
+            foreach (var item in selected)
+            {
+                pdfFileItems.Remove(item);
+            }
+            RefreshPdfFileList();
+        }
+
+        private void Linar_ClearAll_Click(object sender, RoutedEventArgs e)
+        {
+            pdfFileItems.Clear();
+            RefreshPdfFileList();
+        }
+
+        private void RefreshPdfFileList()
+        {
+            PdfFilesListView.ItemsSource = null;
+            PdfFilesListView.ItemsSource = pdfFileItems;
+            PdfStatsText.Text = $"Файлов: {pdfFileItems.Count}";
+        }
+
+        private async void Linar_ExtractAll_Click(object sender, RoutedEventArgs e)
+        {
+            if (pdfFileItems.Count == 0)
+            {
+                MessageBox.Show("Добавьте PDF файлы в список", "Нет файлов",
+                                MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            await ExtractPdfFiles(pdfFileItems.ToList());
+        }
+
+        private async void Linar_ExtractSelected_Click(object sender, RoutedEventArgs e)
+        {
+            var selected = pdfFileItems.Where(x => x.IsSelected).ToList();
+
+            if (selected.Count == 0)
+            {
+                MessageBox.Show("Выберите файлы в списке (поставьте галочки)", "Нет выбранных файлов",
+                                MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            await ExtractPdfFiles(selected);
+        }
+
+        private async Task ExtractPdfFiles(List<PdfFileItem> filesToProcess)
+        {
+            Mouse.OverrideCursor = Cursors.Wait;
+
+            try
+            {
+                int processed = 0;
+                int totalFiles = filesToProcess.Count;
+                int totalWords = 0;
+
+                foreach (var fileItem in filesToProcess)
+                {
+                    fileItem.Status = "Обработка...";
+                    RefreshPdfFileList();
+
+                    DataTable table = new DataTable();
+                    table.Columns.Add("Слово", typeof(string));
+                    table.Columns.Add("Номер слова", typeof(int));
+                    table.Columns.Add("Номер страницы", typeof(int));
+                    table.Columns.Add("Имя файла", typeof(string));
+
+                    int wordNum = 1;
+
+                    var wordsContent = await Task.Run(() => ExtractTextFromPdfReal(fileItem.FullPath));
+
+                    foreach (var (pageNumber, word) in wordsContent)
+                    {
+                        table.Rows.Add(word, wordNum++, pageNumber, fileItem.FileName);
+                    }
+
+                    string fileName = Path.GetFileNameWithoutExtension(fileItem.FullPath);
+                    string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
+                                               $"{fileName}_words_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx");
+
+                    await Task.Run(() => SaveDataTableToExcel(table, path));
+
+                    fileItem.Status = $"Готов ({table.Rows.Count} слов)";
+                    processed++;
+                    totalWords += table.Rows.Count;
+                    RefreshPdfFileList();
+                }
+
+                RefreshExcelFileList();
+
+                MessageBox.Show($"✅ Готово!\n\n📄 Обработано файлов: {processed} из {totalFiles}\n📊 Всего слов: {totalWords}\n💾 Файлы сохранены на рабочий стол",
+                                "Извлечение завершено", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка при извлечении: {ex.Message}", "Ошибка",
+                                MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                Mouse.OverrideCursor = null;
+            }
+        }
+
+        private void CheckBox_Click(object sender, RoutedEventArgs e)
+        {
+            int selectedCount = pdfFileItems.Count(x => x.IsSelected);
+        }
+
+        private List<PdfFileItem> GetSelectedFiles()
+        {
+            return pdfFileItems.Where(x => x.IsSelected).ToList();
+        }
+
+        private void ExcelFilesListView_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            var selectedItem = ExcelFilesListView.SelectedItem as ExcelFileItem;
+
+            if (selectedItem != null && File.Exists(selectedItem.FullPath))
+            {
+                try
+                {
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                    {
+                        FileName = selectedItem.FullPath,
+                        UseShellExecute = true
+                    });
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Не удалось открыть файл: {ex.Message}", "Ошибка",
+                                    MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            else if (selectedItem != null && !File.Exists(selectedItem.FullPath))
+            {
+                MessageBox.Show("Файл не найден. Возможно, он был удалён.", "Ошибка",
+                                MessageBoxButton.OK, MessageBoxImage.Warning);
+                RefreshExcelFileList();
+            }
+        }
+
+        private List<(int PageNumber, string Word)> ExtractTextFromPdfReal(string filePath)
+        {
+            var result = new List<(int PageNumber, string Word)>();
+
+            try
+            {
+                using (var pdf = UglyToad.PdfPig.PdfDocument.Open(filePath))
+                {
+                    foreach (var page in pdf.GetPages())
+                    {
+                        string pageText = page.Text;
+                        if (!string.IsNullOrWhiteSpace(pageText))
+                        {
+                            string[] words = pageText.Split(new char[] { ' ', '\t', '\n', '\r', '.', ',', ';', ':', '!', '?', '(', ')', '[', ']', '{', '}', '<', '>', '/', '\\', '|', '-', '_', '=', '+', '*', '&', '^', '%', '$', '#', '@', '~', '`', '"', '\'' },
+                                                             StringSplitOptions.RemoveEmptyEntries);
+
+                            foreach (string word in words)
+                            {
+                                string trimmedWord = word.Trim();
+                                if (!string.IsNullOrWhiteSpace(trimmedWord))
+                                {
+                                    result.Add((page.Number, trimmedWord));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                result.Add((0, $"[Ошибка чтения PDF: {ex.Message}]"));
+            }
+
+            return result;
         }
 
         private void SaveDataTableToExcel(DataTable data, string path)

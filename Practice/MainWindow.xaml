@@ -171,6 +171,59 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <Style x:Key="LightButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#F0F2F5"/>
+            <Setter Property="Foreground" Value="#2C3E50"/>
+            <Setter Property="BorderBrush" Value="#D0D5DB"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                BorderBrush="{TemplateBinding BorderBrush}" 
+                                BorderThickness="1" 
+                                CornerRadius="6" 
+                                Padding="12,8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#E4E7EB"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#D0D5DB"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ActionGreenButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#374151"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="14,10">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#778899"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
     </Window.Resources>
 
     <Grid Margin="10">
@@ -231,29 +284,209 @@
 
             <Grid Grid.Column="1">
                 <Border x:Name="TabContent1" 
-                        Background="White" 
-                        BorderBrush="#E0E0E0" 
-                        BorderThickness="1" 
-                        Padding="20" 
-                        CornerRadius="12" 
-                        Visibility="Visible">
-                    <StackPanel>
-                        <TextBlock Text="Модуль извлечения текстов из PDF файлов" 
-                                   FontSize="16" 
-                                   FontWeight="Bold" 
-                                   Foreground="{StaticResource AppDarkBlueBrush}" 
-                                   Margin="0,0,0,15"/>
-                        <Separator Margin="0,0,0,15"/>
-                        <Button Content="Выбрать PDF файлы" 
-                                Click="Linar_SelectPDF_Click" 
-                                Width="180" Height="35" 
-                                Style="{StaticResource BlueButtonStyle}"/>
-                        <Separator Margin="0,15,0,20"/>
-                        <Button Content="Извлечь текст" 
-                                Click="Linar_Run_Click" 
-                                Width="200" Height="40" 
-                                Style="{StaticResource GreenButtonStyle}"/>
-                    </StackPanel>
+        Background="White" 
+        BorderBrush="#E0E0E0" 
+        BorderThickness="1" 
+        Padding="20" 
+        CornerRadius="12" 
+        Visibility="Visible">
+
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" 
+                   Text="Модуль извлечения текста из PDF файлов" 
+                   FontSize="16" 
+                   FontWeight="Bold" 
+                   Foreground="#2C3E50" 
+                   Margin="0,0,0,15"/>
+
+                        <Separator Grid.Row="1" Margin="0,0,0,15" Background="#E5E7EB"/>
+
+                        <Border Grid.Row="2" 
+                Background="#F9FAFB" 
+                BorderBrush="#E5E7EB" 
+                BorderThickness="1" 
+                CornerRadius="8"
+                Padding="15"
+                Margin="0,0,0,15">
+
+                            <StackPanel>
+                                <TextBlock Text="PDF файлы для обработки" 
+                           FontWeight="SemiBold" 
+                           Foreground="#374151"
+                           FontSize="13"
+                           Margin="0,0,0,12"/>
+
+                                <WrapPanel Margin="0,0,0,15">
+                                    <Button Content="Выбрать PDF файлы" 
+                            Click="Linar_AddFiles_Click" 
+                            Width="160" Height="34" 
+                            Style="{StaticResource LightButtonStyle}"
+                            Margin="0,0,10,0"/>
+
+                                    <Button Content="Удалить выбранные" 
+                            Click="Linar_RemoveSelected_Click" 
+                            Width="160" Height="34" 
+                            Style="{StaticResource LightButtonStyle}"
+                            Margin="0,0,10,0"/>
+
+                                    <Button Content="Очистить список" 
+                            Click="Linar_ClearAll_Click" 
+                            Width="140" Height="34" 
+                            Style="{StaticResource LightButtonStyle}"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Row="3" 
+        BorderBrush="#E5E7EB" 
+        BorderThickness="1" 
+        CornerRadius="8"
+        Margin="0,0,0,15"
+        Background="White"
+        Height="200">
+                            <ListView x:Name="PdfFilesListView" 
+              SelectionMode="Extended"
+              Background="Transparent"
+              BorderThickness="0">
+                                <ListView.View>
+                                    <GridView>
+                                        <GridViewColumn Header="" Width="40">
+                                            <GridViewColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                      VerticalAlignment="Center"
+                                      HorizontalAlignment="Center"
+                                      Click="CheckBox_Click"/>
+                                                </DataTemplate>
+                                            </GridViewColumn.CellTemplate>
+                                        </GridViewColumn>
+                                        <GridViewColumn Header="Имя файла" Width="350" DisplayMemberBinding="{Binding FileName}"/>
+                                        <GridViewColumn Header="Статус" Width="100" DisplayMemberBinding="{Binding Status}"/>
+                                    </GridView>
+                                </ListView.View>
+                                <ListView.ItemContainerStyle>
+                                    <Style TargetType="ListViewItem">
+                                        <Setter Property="Height" Value="32"/>
+                                        <Setter Property="VerticalContentAlignment" Value="Center"/>
+                                        <Style.Triggers>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter Property="Background" Value="Transparent"/>
+                                                <Setter Property="BorderBrush" Value="Transparent"/>
+                                            </Trigger>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Background" Value="#F3F4F6"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ListView.ItemContainerStyle>
+                            </ListView>
+                        </Border>
+
+                        <Border Grid.Row="4" 
+        Background="#F9FAFB" 
+        BorderBrush="#E5E7EB" 
+        BorderThickness="1" 
+        CornerRadius="8"
+        Padding="15"
+        Margin="0,0,0,15">
+
+                            <StackPanel>
+                                <TextBlock Text="Созданные Excel файлы" 
+                   FontWeight="SemiBold" 
+                   Foreground="#374151"
+                   FontSize="13"
+                   Margin="0,0,0,12"/>
+
+                                <WrapPanel Margin="0,0,0,10">
+                                    <Button Content="Обновить список" 
+                    Click="Linar_RefreshExcelList_Click" 
+                    Width="140" Height="34" 
+                    Style="{StaticResource LightButtonStyle}"
+                    Margin="0,0,10,0"/>
+
+                                    <Button Content="Удалить" 
+                    Click="Linar_DeleteSelectedExcel_Click" 
+                    Width="180" Height="34" 
+                    Style="{StaticResource LightButtonStyle}"/>
+                                </WrapPanel>
+
+                                <Border BorderBrush="#E5E7EB" 
+                BorderThickness="1" 
+                CornerRadius="6"
+                Background="White"
+                Height="150">
+                                    <ListView x:Name="ExcelFilesListView" 
+                      SelectionMode="Extended"
+                      Background="Transparent"
+                      BorderThickness="0"
+                      MouseDoubleClick="ExcelFilesListView_MouseDoubleClick">
+                                        <ListView.View>
+                                            <GridView>
+                                                <GridViewColumn Header="Имя файла" Width="350" DisplayMemberBinding="{Binding FileName}"/>
+                                                <GridViewColumn Header="Дата создания" Width="150" DisplayMemberBinding="{Binding CreationDate}"/>
+                                                <GridViewColumn Header="Размер (КБ)" Width="100" DisplayMemberBinding="{Binding SizeKB}"/>
+                                            </GridView>
+                                        </ListView.View>
+                                        <ListView.ItemContainerStyle>
+                                            <Style TargetType="ListViewItem">
+                                                <Setter Property="Height" Value="32"/>
+                                                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter Property="Background" Value="#EFF6FF"/>
+                                                        <Setter Property="BorderBrush" Value="#BFDBFE"/>
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ListView.ItemContainerStyle>
+                                    </ListView>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <Grid Grid.Row="5">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <WrapPanel Grid.Column="0">
+                                <Button Content="Извлечь из ВСЕХ файлов" 
+                        Click="Linar_ExtractAll_Click" 
+                        Width="200" Height="38" 
+                        Style="{StaticResource ActionGreenButtonStyle}"
+                        Margin="0,0,10,0"/>
+
+                                <Button Content="Извлечь из ВЫБРАННЫХ" 
+                        Click="Linar_ExtractSelected_Click" 
+                        Width="200" Height="38" 
+                        Style="{StaticResource LightButtonStyle}"/>
+                            </WrapPanel>
+
+                            <Border Grid.Column="2" 
+                    Background="#F3F4F6" 
+                    CornerRadius="6" 
+                    Padding="12,6"
+                    BorderBrush="#E5E7EB"
+                    BorderThickness="1">
+                                <TextBlock x:Name="PdfStatsText"
+                           Text="Файлов: 0"
+                           Foreground="#374151" 
+                           FontSize="12"
+                           FontWeight="SemiBold"/>
+                            </Border>
+                        </Grid>
+                    </Grid>
                 </Border>
 
                 <Border x:Name="TabContent2" 

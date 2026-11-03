@@ -1,6 +1,6 @@
 ﻿using ClosedXML.Excel;
 using Microsoft.Win32;
-using Practice.Models;
+using Pdf2ExcelFilter.Models;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -12,7 +12,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 
-namespace Practice
+namespace Pdf2ExcelFilter
 {
     public partial class MainWindow : Window
     {
@@ -46,35 +46,32 @@ namespace Practice
         {
             TabContent1.Visibility = Visibility.Collapsed;
             TabContent2.Visibility = Visibility.Collapsed;
-            TabContent3.Visibility = Visibility.Collapsed;
 
             if (sender == Tab1) TabContent1.Visibility = Visibility.Visible;
             else if (sender == Tab2) TabContent2.Visibility = Visibility.Visible;
-            else if (sender == Tab3) TabContent3.Visibility = Visibility.Visible;
         }
 
-        private void Ivan_SelectDWG_Click(object sender, RoutedEventArgs e) => MessageBox.Show("Модуль DWG временно недоступен.");
-        private void Ivan_SelectRules_Click(object sender, RoutedEventArgs e) => MessageBox.Show("Модуль DWG временно недоступен.");
-        private void Ivan_Run_Click(object sender, RoutedEventArgs e) => MessageBox.Show("Модуль DWG временно недоступен.");
-
-        private void Nikita_SelectExcel_Click(object sender, RoutedEventArgs e)
+        private void SelectExcelFile_Click(object sender, RoutedEventArgs e)
         {
             OpenFileDialog dlg = new OpenFileDialog { Filter = "Excel files (*.xlsx;*.xls)|*.xlsx;*.xls" };
             if (dlg.ShowDialog() == true)
             {
                 ExcelFilePathText.Text = dlg.FileName;
                 LoadExcelData(dlg.FileName);
-                Nikita_RunAnalysis(null, null);
+                RunFilterAnalysis(null, null);
             }
         }
 
-        private void Nikita_SelectMasksFile_Click(object sender, RoutedEventArgs e)
+        private void SelectMasksFile_Click(object sender, RoutedEventArgs e)
         {
             OpenFileDialog dlg = new OpenFileDialog { Filter = "Text files (*.txt)|*.txt" };
             if (dlg.ShowDialog() == true)
             {
                 MasksFilePathText.Text = dlg.FileName;
-                var allMasks = File.ReadAllLines(dlg.FileName).Where(l => !string.IsNullOrWhiteSpace(l)).Select(l => l.Trim()).ToList();
+                var allMasks = File.ReadAllLines(dlg.FileName)
+                                   .Where(l => !string.IsNullOrWhiteSpace(l))
+                                   .Select(l => l.Trim())
+                                   .ToList();
 
                 _maskIndex = new Dictionary<(int, int), List<string>>();
                 foreach (var mask in allMasks)
@@ -87,15 +84,18 @@ namespace Practice
                 }
 
                 foreach (var key in _maskIndex.Keys.ToList())
-                    _maskIndex[key] = _maskIndex[key].OrderBy(m => m.Length).ThenBy(m => m.Count(c => c == 'X')).ToList();
+                    _maskIndex[key] = _maskIndex[key]
+                        .OrderBy(m => m.Length)
+                        .ThenBy(m => m.Count(c => c == 'X'))
+                        .ToList();
 
                 textMasks = allMasks;
                 MessageBox.Show($"Загружено масок: {textMasks.Count}");
-                if (originalData != null) Nikita_RunAnalysis(null, null);
+                if (originalData != null) RunFilterAnalysis(null, null);
             }
         }
 
-        private async void Nikita_RunAnalysis(object sender, RoutedEventArgs e)
+        private async void RunFilterAnalysis(object sender, RoutedEventArgs e)
         {
             if (originalData == null || originalData.Rows.Count == 0) return;
 
@@ -110,7 +110,8 @@ namespace Practice
                 bool newlines = FilterByNewlines.IsChecked == true;
                 bool hideHyphenOnly = HideHyphenOnly?.IsChecked == true;
 
-                var result = await Task.Run(() => FilterDataAsync(originalData, filterEnabled, spaces, russian, newlines, hideHyphenOnly));
+                var result = await Task.Run(() =>
+                    FilterData(originalData, filterEnabled, spaces, russian, newlines, hideHyphenOnly));
 
                 analyzedData = result.Data;
                 ResultsDataGrid.ItemsSource = analyzedData.DefaultView;
@@ -123,7 +124,13 @@ namespace Practice
             }
         }
 
-        private (DataTable Data, List<string> CriteriaList) FilterDataAsync(DataTable data, bool filterEnabled, bool checkSpaces, bool checkRussian, bool checkNewlines, bool hideHyphenOnly)
+        private (DataTable Data, List<string> CriteriaList) FilterData(
+            DataTable data,
+            bool filterEnabled,
+            bool checkSpaces,
+            bool checkRussian,
+            bool checkNewlines,
+            bool hideHyphenOnly)
         {
             DataTable result = data.Clone();
             result.Columns.Add("Критерий", typeof(string));
@@ -186,7 +193,7 @@ namespace Practice
             return (result, criteriaList);
         }
 
-        private void Nikita_ExportToExcel_Click(object sender, RoutedEventArgs e)
+        private void ExportFilteredToExcel_Click(object sender, RoutedEventArgs e)
         {
             DataTable dataToExport = analyzedData ?? originalData;
             if (dataToExport == null || dataToExport.Rows.Count == 0)
@@ -195,7 +202,11 @@ namespace Practice
                 return;
             }
 
-            SaveFileDialog dlg = new SaveFileDialog { Filter = "Excel files (*.xlsx)|*.xlsx", FileName = $"Filtered_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx" };
+            SaveFileDialog dlg = new SaveFileDialog
+            {
+                Filter = "Excel files (*.xlsx)|*.xlsx",
+                FileName = $"Filtered_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx"
+            };
             if (dlg.ShowDialog() == true)
             {
                 SaveDataTableToExcel(dataToExport, dlg.FileName);
@@ -303,7 +314,7 @@ namespace Practice
             }
         }
 
-        private void Linar_AddFiles_Click(object sender, RoutedEventArgs e)
+        private void AddPdfFiles_Click(object sender, RoutedEventArgs e)
         {
             OpenFileDialog dlg = new OpenFileDialog
             {
@@ -329,7 +340,7 @@ namespace Practice
             }
         }
 
-        private void Linar_RefreshExcelList_Click(object sender, RoutedEventArgs e)
+        private void RefreshExcelList_Click(object sender, RoutedEventArgs e)
         {
             RefreshExcelFileList();
         }
@@ -355,7 +366,7 @@ namespace Practice
             ExcelFilesListView.ItemsSource = excelFileItems;
         }
 
-        private void Linar_DeleteSelectedExcel_Click(object sender, RoutedEventArgs e)
+        private void DeleteSelectedExcelFiles_Click(object sender, RoutedEventArgs e)
         {
             var selected = ExcelFilesListView.SelectedItems.Cast<ExcelFileItem>().ToList();
 
@@ -390,7 +401,7 @@ namespace Practice
             }
         }
 
-        private void Linar_RemoveSelected_Click(object sender, RoutedEventArgs e)
+        private void RemoveSelectedPdfFiles_Click(object sender, RoutedEventArgs e)
         {
             var selected = PdfFilesListView.SelectedItems.Cast<PdfFileItem>().ToList();
             foreach (var item in selected)
@@ -400,7 +411,7 @@ namespace Practice
             RefreshPdfFileList();
         }
 
-        private void Linar_ClearAll_Click(object sender, RoutedEventArgs e)
+        private void ClearPdfFiles_Click(object sender, RoutedEventArgs e)
         {
             pdfFileItems.Clear();
             RefreshPdfFileList();
@@ -413,7 +424,7 @@ namespace Practice
             PdfStatsText.Text = $"Файлов: {pdfFileItems.Count}";
         }
 
-        private async void Linar_ExtractAll_Click(object sender, RoutedEventArgs e)
+        private async void ExtractFromAllPdf_Click(object sender, RoutedEventArgs e)
         {
             if (pdfFileItems.Count == 0)
             {
@@ -424,7 +435,7 @@ namespace Practice
             await ExtractPdfFiles(pdfFileItems.ToList());
         }
 
-        private async void Linar_ExtractSelected_Click(object sender, RoutedEventArgs e)
+        private async void ExtractFromSelectedPdf_Click(object sender, RoutedEventArgs e)
         {
             var selected = pdfFileItems.Where(x => x.IsSelected).ToList();
 
@@ -461,7 +472,7 @@ namespace Practice
 
                     int wordNum = 1;
 
-                    var wordsContent = await Task.Run(() => ExtractTextFromPdfReal(fileItem.FullPath));
+                    var wordsContent = await Task.Run(() => ExtractTextFromPdf(fileItem.FullPath));
 
                     foreach (var (pageNumber, word) in wordsContent)
                     {
@@ -469,8 +480,9 @@ namespace Practice
                     }
 
                     string fileName = Path.GetFileNameWithoutExtension(fileItem.FullPath);
-                    string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
-                                               $"{fileName}_words_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx");
+                    string path = Path.Combine(
+                        Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
+                        $"{fileName}_words_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx");
 
                     await Task.Run(() => SaveDataTableToExcel(table, path));
 
@@ -482,8 +494,9 @@ namespace Practice
 
                 RefreshExcelFileList();
 
-                MessageBox.Show($"✅ Готово!\n\n📄 Обработано файлов: {processed} из {totalFiles}\n📊 Всего слов: {totalWords}\n💾 Файлы сохранены на рабочий стол",
-                                "Извлечение завершено", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(
+                    $"✅ Готово!\n\n📄 Обработано файлов: {processed} из {totalFiles}\n📊 Всего слов: {totalWords}\n💾 Файлы сохранены на рабочий стол",
+                    "Извлечение завершено", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
@@ -496,7 +509,7 @@ namespace Practice
             }
         }
 
-        private void CheckBox_Click(object sender, RoutedEventArgs e)
+        private void PdfFileCheckBox_Click(object sender, RoutedEventArgs e)
         {
             int selectedCount = pdfFileItems.Count(x => x.IsSelected);
         }
@@ -506,7 +519,7 @@ namespace Practice
             return pdfFileItems.Where(x => x.IsSelected).ToList();
         }
 
-        private void ExcelFilesListView_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        private void ExcelFilesListView_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
             var selectedItem = ExcelFilesListView.SelectedItem as ExcelFileItem;
 
@@ -534,7 +547,7 @@ namespace Practice
             }
         }
 
-        private List<(int PageNumber, string Word)> ExtractTextFromPdfReal(string filePath)
+        private List<(int PageNumber, string Word)> ExtractTextFromPdf(string filePath)
         {
             var result = new List<(int PageNumber, string Word)>();
 
@@ -547,8 +560,9 @@ namespace Practice
                         string pageText = page.Text;
                         if (!string.IsNullOrWhiteSpace(pageText))
                         {
-                            string[] words = pageText.Split(new char[] { ' ', '\t', '\n', '\r', '.', ',', ';', ':', '!', '?', '(', ')', '[', ']', '{', '}', '<', '>', '/', '\\', '|', '-', '_', '=', '+', '*', '&', '^', '%', '$', '#', '@', '~', '`', '"', '\'' },
-                                                             StringSplitOptions.RemoveEmptyEntries);
+                            string[] words = pageText.Split(
+                                new char[] { ' ', '\t', '\n', '\r', '.', ',', ';', ':', '!', '?', '(', ')', '[', ']', '{', '}', '<', '>', '/', '\\', '|', '-', '_', '=', '+', '*', '&', '^', '%', '$', '#', '@', '~', '`', '"', '\'' },
+                                StringSplitOptions.RemoveEmptyEntries);
 
                             foreach (string word in words)
                             {

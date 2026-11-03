@@ -1,4 +1,4 @@
-﻿<Window x:Class="Practice.MainWindow"
+﻿<Window x:Class="Pdf2ExcelFilter.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Height="700" Width="1200"
@@ -232,7 +232,6 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
@@ -269,11 +268,6 @@
                                      Click="Tab_Click" 
                                      Margin="0,2"/>
                         <RadioButton x:Name="Tab2" 
-                                     Content="Замена текста в DWG" 
-                                     Style="{StaticResource VerticalTabButtonStyle}" 
-                                     Click="Tab_Click" 
-                                     Margin="0,2"/>
-                        <RadioButton x:Name="Tab3" 
                                      Content="Фильтрация данных" 
                                      Style="{StaticResource VerticalTabButtonStyle}" 
                                      Click="Tab_Click" 
@@ -284,12 +278,12 @@
 
             <Grid Grid.Column="1">
                 <Border x:Name="TabContent1" 
-        Background="White" 
-        BorderBrush="#E0E0E0" 
-        BorderThickness="1" 
-        Padding="20" 
-        CornerRadius="12" 
-        Visibility="Visible">
+                        Background="White" 
+                        BorderBrush="#E0E0E0" 
+                        BorderThickness="1" 
+                        Padding="20" 
+                        CornerRadius="12" 
+                        Visibility="Visible">
 
                     <Grid>
                         <Grid.RowDefinitions>
@@ -302,70 +296,70 @@
                         </Grid.RowDefinitions>
 
                         <TextBlock Grid.Row="0" 
-                   Text="Модуль извлечения текста из PDF файлов" 
-                   FontSize="16" 
-                   FontWeight="Bold" 
-                   Foreground="#2C3E50" 
-                   Margin="0,0,0,15"/>
+                                   Text="Модуль извлечения текста из PDF файлов" 
+                                   FontSize="16" 
+                                   FontWeight="Bold" 
+                                   Foreground="#2C3E50" 
+                                   Margin="0,0,0,15"/>
 
                         <Separator Grid.Row="1" Margin="0,0,0,15" Background="#E5E7EB"/>
 
                         <Border Grid.Row="2" 
-                Background="#F9FAFB" 
-                BorderBrush="#E5E7EB" 
-                BorderThickness="1" 
-                CornerRadius="8"
-                Padding="15"
-                Margin="0,0,0,15">
+                                Background="#F9FAFB" 
+                                BorderBrush="#E5E7EB" 
+                                BorderThickness="1" 
+                                CornerRadius="8"
+                                Padding="15"
+                                Margin="0,0,0,15">
 
                             <StackPanel>
                                 <TextBlock Text="PDF файлы для обработки" 
-                           FontWeight="SemiBold" 
-                           Foreground="#374151"
-                           FontSize="13"
-                           Margin="0,0,0,12"/>
+                                           FontWeight="SemiBold" 
+                                           Foreground="#374151"
+                                           FontSize="13"
+                                           Margin="0,0,0,12"/>
 
                                 <WrapPanel Margin="0,0,0,15">
                                     <Button Content="Выбрать PDF файлы" 
-                            Click="Linar_AddFiles_Click" 
-                            Width="160" Height="34" 
-                            Style="{StaticResource LightButtonStyle}"
-                            Margin="0,0,10,0"/>
+                                            Click="AddPdfFiles_Click" 
+                                            Width="160" Height="34" 
+                                            Style="{StaticResource LightButtonStyle}"
+                                            Margin="0,0,10,0"/>
 
                                     <Button Content="Удалить выбранные" 
-                            Click="Linar_RemoveSelected_Click" 
-                            Width="160" Height="34" 
-                            Style="{StaticResource LightButtonStyle}"
-                            Margin="0,0,10,0"/>
+                                            Click="RemoveSelectedPdfFiles_Click" 
+                                            Width="160" Height="34" 
+                                            Style="{StaticResource LightButtonStyle}"
+                                            Margin="0,0,10,0"/>
 
                                     <Button Content="Очистить список" 
-                            Click="Linar_ClearAll_Click" 
-                            Width="140" Height="34" 
-                            Style="{StaticResource LightButtonStyle}"/>
+                                            Click="ClearPdfFiles_Click" 
+                                            Width="140" Height="34" 
+                                            Style="{StaticResource LightButtonStyle}"/>
                                 </WrapPanel>
                             </StackPanel>
                         </Border>
 
                         <Border Grid.Row="3" 
-        BorderBrush="#E5E7EB" 
-        BorderThickness="1" 
-        CornerRadius="8"
-        Margin="0,0,0,15"
-        Background="White"
-        Height="200">
+                                BorderBrush="#E5E7EB" 
+                                BorderThickness="1" 
+                                CornerRadius="8"
+                                Margin="0,0,0,15"
+                                Background="White"
+                                Height="200">
                             <ListView x:Name="PdfFilesListView" 
-              SelectionMode="Extended"
-              Background="Transparent"
-              BorderThickness="0">
+                                      SelectionMode="Extended"
+                                      Background="Transparent"
+                                      BorderThickness="0">
                                 <ListView.View>
                                     <GridView>
                                         <GridViewColumn Header="" Width="40">
                                             <GridViewColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
-                                      VerticalAlignment="Center"
-                                      HorizontalAlignment="Center"
-                                      Click="CheckBox_Click"/>
+                                                              VerticalAlignment="Center"
+                                                              HorizontalAlignment="Center"
+                                                              Click="PdfFileCheckBox_Click"/>
                                                 </DataTemplate>
                                             </GridViewColumn.CellTemplate>
                                         </GridViewColumn>
@@ -392,43 +386,43 @@
                         </Border>
 
                         <Border Grid.Row="4" 
-        Background="#F9FAFB" 
-        BorderBrush="#E5E7EB" 
-        BorderThickness="1" 
-        CornerRadius="8"
-        Padding="15"
-        Margin="0,0,0,15">
+                                Background="#F9FAFB" 
+                                BorderBrush="#E5E7EB" 
+                                BorderThickness="1" 
+                                CornerRadius="8"
+                                Padding="15"
+                                Margin="0,0,0,15">
 
                             <StackPanel>
                                 <TextBlock Text="Созданные Excel файлы" 
-                   FontWeight="SemiBold" 
-                   Foreground="#374151"
-                   FontSize="13"
-                   Margin="0,0,0,12"/>
+                                           FontWeight="SemiBold" 
+                                           Foreground="#374151"
+                                           FontSize="13"
+                                           Margin="0,0,0,12"/>
 
                                 <WrapPanel Margin="0,0,0,10">
                                     <Button Content="Обновить список" 
-                    Click="Linar_RefreshExcelList_Click" 
-                    Width="140" Height="34" 
-                    Style="{StaticResource LightButtonStyle}"
-                    Margin="0,0,10,0"/>
+                                            Click="RefreshExcelList_Click" 
+                                            Width="140" Height="34" 
+                                            Style="{StaticResource LightButtonStyle}"
+                                            Margin="0,0,10,0"/>
 
                                     <Button Content="Удалить" 
-                    Click="Linar_DeleteSelectedExcel_Click" 
-                    Width="180" Height="34" 
-                    Style="{StaticResource LightButtonStyle}"/>
+                                            Click="DeleteSelectedExcelFiles_Click" 
+                                            Width="180" Height="34" 
+                                            Style="{StaticResource LightButtonStyle}"/>
                                 </WrapPanel>
 
                                 <Border BorderBrush="#E5E7EB" 
-                BorderThickness="1" 
-                CornerRadius="6"
-                Background="White"
-                Height="150">
+                                        BorderThickness="1" 
+                                        CornerRadius="6"
+                                        Background="White"
+                                        Height="150">
                                     <ListView x:Name="ExcelFilesListView" 
-                      SelectionMode="Extended"
-                      Background="Transparent"
-                      BorderThickness="0"
-                      MouseDoubleClick="ExcelFilesListView_MouseDoubleClick">
+                                              SelectionMode="Extended"
+                                              Background="Transparent"
+                                              BorderThickness="0"
+                                              MouseDoubleClick="ExcelFilesListView_MouseDoubleClick">
                                         <ListView.View>
                                             <GridView>
                                                 <GridViewColumn Header="Имя файла" Width="350" DisplayMemberBinding="{Binding FileName}"/>
@@ -462,78 +456,34 @@
 
                             <WrapPanel Grid.Column="0">
                                 <Button Content="Извлечь из ВСЕХ файлов" 
-                        Click="Linar_ExtractAll_Click" 
-                        Width="200" Height="38" 
-                        Style="{StaticResource ActionGreenButtonStyle}"
-                        Margin="0,0,10,0"/>
+                                        Click="ExtractFromAllPdf_Click" 
+                                        Width="200" Height="38" 
+                                        Style="{StaticResource ActionGreenButtonStyle}"
+                                        Margin="0,0,10,0"/>
 
                                 <Button Content="Извлечь из ВЫБРАННЫХ" 
-                        Click="Linar_ExtractSelected_Click" 
-                        Width="200" Height="38" 
-                        Style="{StaticResource LightButtonStyle}"/>
+                                        Click="ExtractFromSelectedPdf_Click" 
+                                        Width="200" Height="38" 
+                                        Style="{StaticResource LightButtonStyle}"/>
                             </WrapPanel>
 
                             <Border Grid.Column="2" 
-                    Background="#F3F4F6" 
-                    CornerRadius="6" 
-                    Padding="12,6"
-                    BorderBrush="#E5E7EB"
-                    BorderThickness="1">
+                                    Background="#F3F4F6" 
+                                    CornerRadius="6" 
+                                    Padding="12,6"
+                                    BorderBrush="#E5E7EB"
+                                    BorderThickness="1">
                                 <TextBlock x:Name="PdfStatsText"
-                           Text="Файлов: 0"
-                           Foreground="#374151" 
-                           FontSize="12"
-                           FontWeight="SemiBold"/>
+                                           Text="Файлов: 0"
+                                           Foreground="#374151" 
+                                           FontSize="12"
+                                           FontWeight="SemiBold"/>
                             </Border>
                         </Grid>
                     </Grid>
                 </Border>
 
                 <Border x:Name="TabContent2" 
-                        Background="White" 
-                        BorderBrush="#E0E0E0" 
-                        BorderThickness="1" 
-                        Padding="20" 
-                        CornerRadius="12" 
-                        Visibility="Collapsed">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <StackPanel>
-                            <TextBlock Text="Модуль массовой замены текстов в DWG файлах" 
-                                       FontSize="16" 
-                                       FontWeight="Bold" 
-                                       Foreground="{StaticResource AppDarkBlueBrush}" 
-                                       Margin="0,0,0,15"/>
-
-                            <Separator Margin="0,0,0,15" Background="#E0E0E0"/>
-
-                            <TextBlock Text="Исходные DWG файлы:" FontWeight="SemiBold" Foreground="{StaticResource AppDarkBlueBrush}" Margin="0,0,0,5"/>
-                            <Button Content="Выбрать папку" 
-                                    Click="Ivan_SelectDWG_Click" 
-                                    Width="180" Height="35" 
-                                    Margin="0,5,0,15" 
-                                    HorizontalAlignment="Left"
-                                    Style="{StaticResource BlueButtonStyle}"/>
-
-                            <TextBlock Text="Файл с правилами замены:" FontWeight="SemiBold" Foreground="{StaticResource AppDarkBlueBrush}" Margin="0,15,0,5"/>
-                            <Button Content="Загрузить правила" 
-                                    Click="Ivan_SelectRules_Click" 
-                                    Width="180" Height="35" 
-                                    Margin="0,5,0,15" 
-                                    HorizontalAlignment="Left"
-                                    Style="{StaticResource BlueButtonStyle}"/>
-
-                            <Separator Margin="0,15,0,20" Background="#E0E0E0"/>
-
-                            <Button Content="Выполнить замену" 
-                                    Click="Ivan_Run_Click" 
-                                    Width="200" Height="40" 
-                                    Style="{StaticResource GreenButtonStyle}"
-                                    HorizontalAlignment="Left"/>
-                        </StackPanel>
-                    </ScrollViewer>
-                </Border>
-
-                <Border x:Name="TabContent3" 
                         Background="White" 
                         BorderBrush="#E0E0E0" 
                         BorderThickness="1" 
@@ -588,7 +538,7 @@
 
                             <Button Grid.Row="0" Grid.Column="2" 
                                     Content="Выбрать файл" 
-                                    Click="Nikita_SelectExcel_Click" 
+                                    Click="SelectExcelFile_Click" 
                                     Width="120" Height="32" 
                                     Style="{StaticResource BlueButtonStyle}"
                                     Margin="0,0,10,5"/>
@@ -611,7 +561,7 @@
 
                             <Button Grid.Row="1" Grid.Column="2" 
                                     Content="Загрузить маски" 
-                                    Click="Nikita_SelectMasksFile_Click" 
+                                    Click="SelectMasksFile_Click" 
                                     Width="140" Height="32" 
                                     Style="{StaticResource BlueButtonStyle}"
                                     Margin="0,5,10,0"/>
@@ -632,8 +582,8 @@
                                           Foreground="{StaticResource AppDarkBlueBrush}"
                                           FontSize="13"
                                           Margin="0,0,0,12"
-                                          Checked="Nikita_RunAnalysis"
-                                          Unchecked="Nikita_RunAnalysis"/>
+                                          Checked="RunFilterAnalysis"
+                                          Unchecked="RunFilterAnalysis"/>
 
                                 <Separator Margin="0,0,0,10" Background="#E0E0E0"/>
 
@@ -648,28 +598,28 @@
                                               Content="Пробелы в начале или конце" 
                                               IsChecked="False"
                                               Style="{StaticResource FilterCheckBoxStyle}"
-                                              Checked="Nikita_RunAnalysis"
-                                              Unchecked="Nikita_RunAnalysis"/>
+                                              Checked="RunFilterAnalysis"
+                                              Unchecked="RunFilterAnalysis"/>
 
                                     <CheckBox x:Name="FilterByRussianChars" 
                                               Content="Наличие русских символов" 
                                               IsChecked="False"
                                               Style="{StaticResource FilterCheckBoxStyle}"
-                                              Checked="Nikita_RunAnalysis"
-                                              Unchecked="Nikita_RunAnalysis"/>
+                                              Checked="RunFilterAnalysis"
+                                              Unchecked="RunFilterAnalysis"/>
 
                                     <CheckBox x:Name="FilterByNewlines" 
                                               Content="Разрывы строк" 
                                               IsChecked="False"
                                               Style="{StaticResource FilterCheckBoxStyle}"
-                                              Checked="Nikita_RunAnalysis"
-                                              Unchecked="Nikita_RunAnalysis"/>
+                                              Checked="RunFilterAnalysis"
+                                              Unchecked="RunFilterAnalysis"/>
                                     <CheckBox x:Name="HideHyphenOnly" 
                                               Content="Скрыть строки, прошедшие только по дефисам" 
                                               IsChecked="False"
                                               Style="{StaticResource FilterCheckBoxStyle}"
-                                              Checked="Nikita_RunAnalysis"
-                                              Unchecked="Nikita_RunAnalysis"/>
+                                              Checked="RunFilterAnalysis"
+                                              Unchecked="RunFilterAnalysis"/>
                                 </WrapPanel>
                             </StackPanel>
                         </Border>
@@ -689,7 +639,7 @@
 
                             <StackPanel Grid.Column="0" Orientation="Horizontal">
                                 <Button Content="Экспорт в Excel" 
-                                        Click="Nikita_ExportToExcel_Click" 
+                                        Click="ExportFilteredToExcel_Click" 
                                         Width="170" Height="40" 
                                         Style="{StaticResource BlueButtonStyle}"/>
                             </StackPanel>

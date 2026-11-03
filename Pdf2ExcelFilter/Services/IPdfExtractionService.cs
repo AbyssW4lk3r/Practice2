@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
-using Practice.Models;
+using Pdf2ExcelFilter.Models;
 
-namespace Practice.Services
+namespace Pdf2ExcelFilter.Services
 {
     public interface IPdfExtractionService
     {

@@ -2,10 +2,10 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
-using Practice.Models;
+using Pdf2ExcelFilter.Models;
 using PdfPigDocument = UglyToad.PdfPig.PdfDocument; 
 
-namespace Practice.Services
+namespace Pdf2ExcelFilter.Services
 {
     public class PdfExtractionService : IPdfExtractionService
     {

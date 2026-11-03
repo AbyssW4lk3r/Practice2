@@ -5,10 +5,10 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using OfficeOpenXml;
 using ClosedXML.Excel;
-using Practice.Models;
+using Pdf2ExcelFilter.Models;
 using System.Drawing;
 
-namespace Practice.Services
+namespace Pdf2ExcelFilter.Services
 {
     public class ExcelExportService
     {

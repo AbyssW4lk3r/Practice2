@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Practice.Models
+namespace Pdf2ExcelFilter.Models
 {
     public class PdfFileItem
     {
